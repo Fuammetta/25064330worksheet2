@@ -28,7 +28,7 @@ kernel.o: kernel.c functions.h drivers/framebuffer.h
 functions.o: functions.c functions.h
 	$(CC) $(CFLAGS) -c functions.c -o functions.o
 
-# Compile the framebuffer driver0ul
+# Compile the framebuffer driver
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h
 	$(CC) $(CFLAGS) -c drivers/framebuffer.c -o drivers/framebuffer.o
 

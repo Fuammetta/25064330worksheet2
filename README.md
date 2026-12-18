@@ -1,4 +1,3 @@
-
 # Tiny Operating System
 
 ## 1. Introduction
@@ -7,93 +6,111 @@ This project is a basic Tiny Operating System developed as part of the Operating
 
 The purpose of this project is to understand how an operating system works, how a kernel is developed, and how hardware can be controlled using Assembly and C programming.
 
-The project includes:
-
-- A basic kernel written in C.
-- Arithmetic functions written in C.
-- A VGA framebuffer driver.
-- A Makefile to compile and build the operating system.
-- QEMU to run and test the operating system in a virtual machine.
+The project is divided into three tasks, with each task demonstrating a different stage of operating system development.
 
 ## 2. Project Objectives
 
 The main objectives of this project are:
 
 1. Understand the basic structure of an operating system.
-2. Develop a basic kernel using C and Assembly.
-3. Implement and test arithmetic functions.
-4. Create a framebuffer driver to display text on the screen.
-5. Build and run the operating system using QEMU.
+2. Develop a basic bootloader using Assembly.
+3. Implement and test arithmetic functions using C.
+4. Develop a basic kernel.
+5. Create a VGA framebuffer driver to display text.
+6. Build and run the operating system using QEMU.
 
 ## 3. Project Structure
 
-The project is organised into different files and folders. Each file has a specific responsibility in developing and running the operating system.
+The project is organised into three separate folders. Each folder contains the files required to build and run its corresponding task independently.
 
 ### Directory Structure
 
 ```text
 25064330worksheet2-main/
 │
-├── drivers/
-│   ├── framebuffer.c
-│   └── framebuffer.h
+├── Task1/
+│   ├── iso/
+│   │   └── boot/grub/
+│   ├── Makefile
+│   ├── loader.asm
+│   └── link.ld
 │
-├── iso/
-│   └── boot/
-│       └── grub/
+├── Task2/
+│   ├── iso/
+│   │   └── boot/grub/
+│   ├── Makefile
+│   ├── loader.asm
+│   ├── kernel.c
+│   ├── functions.c
+│   ├── functions.h
+│   └── link.ld
 │
-├── functions.c
-├── functions.h
-├── kernel.c
-├── loader.asm
-├── link.ld
-├── Makefile
-├── README.md
-├── kernel.elf
-└── os.iso
+├── Task3/
+│   ├── drivers/
+│   │   ├── framebuffer.c
+│   │   └── framebuffer.h
+│   ├── iso/
+│   │   └── boot/grub/
+│   ├── screenshot/
+│   ├── Makefile
+│   ├── loader.asm
+│   ├── kernel.c
+│   ├── functions.c
+│   ├── functions.h
+│   └── link.ld
+│
+├── screenshot/
+├── .gitignore
+└── README.md
 ```
 
-### File Descriptions
+### Main File Descriptions
 
-| File or Folder | Description |
+| File | Description |
 |---|---|
-| `drivers/` | Contains hardware driver source files |
-| `framebuffer.c` | Implements framebuffer functions |
-| `framebuffer.h` | Declares framebuffer functions |
-| `iso/` | Contains files used to create the bootable ISO |
-| `functions.c` | Implements arithmetic functions |
-| `functions.h` | Declares arithmetic functions |
-| `kernel.c` | Contains the main kernel code |
-| `loader.asm` | Contains the Assembly bootloader |
-| `link.ld` | Defines how the kernel is arranged in memory |
-| `Makefile` | Automates compilation and building |
-| `kernel.elf` | Compiled kernel executable |
-| `os.iso` | Bootable operating system image |
+| `loader.asm` | Contains the Assembly bootloader. |
+| `kernel.c` | Contains the main kernel code. |
+| `functions.c` | Implements arithmetic functions. |
+| `functions.h` | Declares arithmetic functions. |
+| `framebuffer.c` | Implements framebuffer functions. |
+| `framebuffer.h` | Declares framebuffer functions. |
+| `link.ld` | Defines how the kernel is arranged in memory. |
+| `Makefile` | Automates compilation and building. |
+| `iso/` | Contains files used to create the bootable ISO. |
 
+## 4. Task 1 – Basic Bootloader
 
-## 4. Kernel Implementation (kernel.c)
+Task 1 introduces the basic bootloader using Assembly language.
 
-The kernel is the core component of the operating system. It controls the main operations and connects different parts of the system.
-
-In this project, the main kernel function is called `kernel_main()`. It is responsible for running the arithmetic tests and displaying information on the screen using the framebuffer driver.
+The bootloader contains the Multiboot header required by GRUB. It also defines a loader entry point and places a test value into the EAX register.
 
 ### Main Responsibilities
 
-The kernel performs the following tasks:
+1. Defines the Multiboot magic number.
+2. Defines the bootloader flags and checksum.
+3. Provides the loader entry point.
+4. Loads the test value `0xCAFEBABE` into the EAX register.
+5. Uses an infinite loop to keep the processor running.
 
-1. Clears the screen using `fb_clear()`.
-2. Sets text colours using `fb_set_color()`.
-3. Moves the cursor using `fb_move()`.
-4. Displays text using `fb_write()`.
-5. Calls arithmetic functions to test addition, multiplication and squaring.
-6. Displays calculation results using `fb_write_number()`.
-7. Checks whether the calculation results are correct.
-8. Displays a success or failure message.
+### Test Result
 
+The bootloader was built and executed using QEMU.
 
-### Arithmetic Tests
+The CPU log was checked to confirm that the EAX register contained:
 
-The kernel tests three arithmetic functions:
+`EAX=cafebabe`
+
+This confirms that the bootloader reached the expected test instruction.
+
+## 5. Task 2 – Kernel and Arithmetic Functions
+
+Task 2 extends the basic operating system by introducing a C kernel and arithmetic functions.
+
+The Assembly bootloader transfers control to the `kernel_main()` function written in C.
+
+### Arithmetic Functions
+
+Three arithmetic functions were implemented:
 
 | Function | Input | Expected Result |
 |---|---|---|
@@ -101,171 +118,132 @@ The kernel tests three arithmetic functions:
 | `multiply()` | 4, 5 | 20 |
 | `square()` | 6 | 36 |
 
-If all three tests return the expected results, the kernel returns `0xC0DEF00D`.
+### Main Responsibilities
 
-If any test fails, the kernel returns `0xBAD00001`.
+1. Implements arithmetic functions in `functions.c`.
+2. Declares function prototypes in `functions.h`.
+3. Calls the arithmetic functions from `kernel_main()`.
+4. Stores the calculation results.
+5. Checks whether all results match the expected values.
 
-### Purpose
+If all tests pass, the kernel returns `0xC0DEF00D`.
 
-The kernel brings together the arithmetic functions and framebuffer driver to demonstrate that the operating system can execute calculations and display their results.
-### Arithmetic Test Results
+If a test fails, the kernel returns `0xBAD00001`.
 
-The arithmetic functions were tested by running the operating system in QEMU.
+### Test Result
 
-The expected results were:
+The operating system was executed using QEMU, and the CPU log was checked.
 
-- Addition: 1 + 2 + 3 = 6
-- Multiplication: 4 * 5 = 20
-- Square: 6 * 6 = 36
+The EAX register showed:
 
-All three tests passed successfully.
+`EAX=c0def00d`
 
-## 4. Kernel Implementation (kernel.c)
+This confirms that all three arithmetic tests passed.
 
-The kernel is the core component of the operating system. It controls the main operations and connects different parts of the system.
+## 6. Task 3 – Framebuffer Driver
 
-In this project, the main kernel function is called `kernel_main()`. It is responsible for running the arithmetic tests and displaying information on the screen using the framebuffer driver.
+Task 3 extends the kernel by introducing a VGA framebuffer driver to display text on the screen.
+
+The framebuffer driver is implemented in `drivers/framebuffer.c`, while its function declarations are stored in `drivers/framebuffer.h`.
 
 ### Main Responsibilities
 
-[Keep your existing list here.]
+The framebuffer driver provides functions to:
 
-### Arithmetic Tests
-
-[Keep your existing table and return-code explanation here.]
-
-### Arithmetic Test Results
-
-The arithmetic functions were tested by running the operating system in QEMU.
-
-The expected results were:
-
-- Addition: 1 + 2 + 3 = 6
-- Multiplication: 4 * 5 = 20
-- Square: 6 * 6 = 36
-
-All three tests passed successfully.
-
-### Purpose
-
-The kernel brings together the arithmetic functions and framebuffer driver to demonstrate that the operating system can execute calculations and display their results.
-
-## 6. Framebuffer Driver (framebuffer.c)
-
-The framebuffer driver is responsible for displaying text on the screen. It allows the kernel to show messages and information to the user.
-
-In this project, the framebuffer driver is implemented in `drivers/framebuffer.c`, while its function declarations are stored in `drivers/framebuffer.h`.
-
-### Main Responsibilities
-
-The framebuffer driver performs the following tasks:
-
-1. Clears the screen using `fb_clear()`.
-2. Changes the cursor position using `fb_move()`.
-3. Sets text colours using `fb_set_color()`.
-4. Displays individual characters using `fb_putc()`.
-5. Displays text using `fb_write()`.
-6. Displays numbers using `fb_write_number()`.
+1. Clear the screen using `fb_clear()`.
+2. Change the cursor position using `fb_move()`.
+3. Set text colours using `fb_set_color()`.
+4. Display individual characters using `fb_putc()`.
+5. Display text using `fb_write()`.
+6. Display numbers using `fb_write_number()`.
 
 ### How It Works
 
-The driver uses VGA text mode memory to display characters on the screen. It also updates the cursor position and controls the text colours.
+The driver uses VGA text mode memory to display characters on the screen. It also updates the cursor position and controls text colours.
 
-The `fb_write()` function displays text by repeatedly calling `fb_putc()`. This allows the kernel to display messages and calculation results.
+The `fb_write()` function displays text by repeatedly calling `fb_putc()`.
 
-### Purpose
+### Kernel Implementation
 
-The framebuffer driver allows the kernel to display information on the screen, making it easier for users to see the operating system's output.
+The kernel uses the framebuffer functions to display:
 
-## 7. Build System (Makefile)
+- The Tiny Operating System title.
+- Task information.
+- Arithmetic calculation results.
+- A framebuffer success message.
+- A message confirming that all tests have passed.
 
-The Makefile is used to automate the process of compiling and building the operating system. It contains commands that compile the C and Assembly source files and combine them to create the operating system.
+The arithmetic functions are also tested again to ensure that they work correctly with the framebuffer implementation.
 
-### Main Responsibilities
+### Test Result
 
-The Makefile performs the following tasks:
+The operating system was built and executed using QEMU.
 
-1. Compiles the C source files.
-2. Compiles the Assembly bootloader.
-3. Links the compiled files to create the kernel.
-4. Creates the bootable ISO image.
-5. Provides commands to clean previous build files.
+The CPU log showed the success return value:
 
-### Build Commands
+`EAX=c0def00d`
 
-The following commands are used to build and run the operating system:
+This confirms that the arithmetic tests passed in Task 3.
 
-| Command | Description |
-|---|---|
-| `make clean` | Removes previous build files |
-| `make` | Compiles and builds the operating system |
-| `make run` | Runs the operating system using QEMU |
+## 7. Build System
 
-### Purpose
-
-The Makefile simplifies the development process by allowing the operating system to be built and tested using a few terminal commands.
-
-## 7. Build System (Makefile)
-
-The Makefile is used to automate the process of compiling and building the operating system. It contains instructions for compiling the C and Assembly source files and combining them to create the kernel.
-
-### Main Responsibilities
-
-The Makefile performs the following tasks:
-
-1. Compiles the C source files.
-2. Compiles the Assembly bootloader.
-3. Links the compiled files to create the kernel.
-4. Creates the bootable ISO image.
-5. Provides commands to clean previous build files.
+Each task has its own Makefile. This allows each task to be compiled and tested independently.
 
 ### Build Commands
 
-The following commands are used to build and run the operating system:
+Before building a task, enter its folder.
 
-| Command | Description |
-|---|---|
-| `make clean` | Removes previous build files |
-| `make` | Compiles and builds the operating system |
-| `make run` | Runs the operating system using QEMU |
-
-### Purpose
-
-The Makefile simplifies the development process by automating build tasks. This allows the operating system to be compiled and tested using a few terminal commands.
-
-## 8. Running the Operating System using QEMU
-
-QEMU is used to run and test the Tiny Operating System in a virtual machine. It allows the operating system to be tested without installing it directly onto a physical computer.
-
-### Running the Operating System
-
-The operating system can be started using the following command:
+For example, to build Task 1:
 
 ```bash
+cd Task1
+make clean
+make
 make run
 ```
 
-This command launches QEMU and loads the bootable ISO image created during the build process.
+For Task 2:
 
-### Test Results
+```bash
+cd Task2
+make clean
+make
+make run
+```
 
-When the operating system runs successfully, it displays the following information:
+For Task 3:
 
-- The Tiny Operating System title.
-- The results of the arithmetic calculations.
-- A message confirming that the framebuffer is working.
-- A message confirming that all tests have passed.
+```bash
+cd Task3
+make clean
+make
+make run
+```
 
-### Purpose
+### Makefile Commands
 
-Using QEMU makes it possible to test the operating system in a virtual environment and check whether the kernel and framebuffer driver work correctly.
+| Command | Description |
+|---|---|
+| `make clean` | Removes previous generated build files. |
+| `make` | Compiles and builds the operating system. |
+| `make run` | Runs the operating system using QEMU. |
+
+## 8. Testing Using QEMU
+
+QEMU is used to run and test the operating system in a virtual machine.
+
+It allows the operating system to be tested without installing it directly onto a physical computer.
+
+Each task was built and tested independently.
+
+The CPU logs were used to check the expected register values and confirm that the relevant test code executed successfully.
 
 ## 9. Conclusion
 
-This project provided practical experience in developing a basic Tiny Operating System using C and Assembly.
+This project provided practical experience in developing a basic Tiny Operating System using Assembly and C.
 
-During the development process, arithmetic functions were implemented and tested, a VGA framebuffer driver was created, and a basic kernel was developed to connect these components.
+The three tasks demonstrate the development process step by step, starting with a basic bootloader, followed by a C kernel with arithmetic functions, and finally a framebuffer driver for displaying text.
 
-The operating system was successfully compiled and tested using QEMU. The tests confirmed that the arithmetic functions produced the expected results and that the framebuffer could display text on the screen.
+The tasks were successfully compiled and tested using QEMU.
 
-Overall, this project helped demonstrate the basic concepts of operating system development, including kernel programming, hardware interaction and system testing.
+Overall, this project helped demonstrate fundamental operating system concepts, including bootloading, kernel programming, arithmetic operations, hardware interaction and system testing.
